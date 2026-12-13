@@ -1,0 +1,16 @@
+❯ kubectl get nodes --show-labels
+NAME                              STATUS   ROLES           AGE   VERSION   LABELS
+devops-cluster-27-control-plane   Ready    control-plane   28h   v1.35.0   beta.kubernetes.io/arch=arm64,beta.kubernetes.io/os=linux,kubernetes.io/arch=arm64,kubernetes.io/hostname=devops-cluster-27-control-plane,kubernetes.io/os=linux,node-role.kubernetes.io/control-plane=,node.kubernetes.io/exclude-from-external-load-balancers=
+devops-cluster-27-worker          Ready    <none>          28h   v1.35.0   beta.kubernetes.io/arch=arm64,beta.kubernetes.io/os=linux,kubernetes.io/arch=arm64,kubernetes.io/hostname=devops-cluster-27-worker,kubernetes.io/os=linux,node-type=web
+devops-cluster-27-worker2         Ready    <none>          28h   v1.35.0   beta.kubernetes.io/arch=arm64,beta.kubernetes.io/os=linux,kubernetes.io/arch=arm64,kubernetes.io/hostname=devops-cluster-27-worker2,kubernetes.io/os=linux,node-type=web
+devops-cluster-27-worker3         Ready    <none>          28h   v1.35.0   beta.kubernetes.io/arch=arm64,beta.kubernetes.io/os=linux,kubernetes.io/arch=arm64,kubernetes.io/hostname=devops-cluster-27-worker3,kubernetes.io/os=linux,node-type=db
+
+
+
+❯ kubectl config get-contexts
+CURRENT   NAME                     CLUSTER                  AUTHINFO                 NAMESPACE
+          dev-context-keshav       kind-minimal-cluster     kind-minimal-cluster     dev
+*         kind-devops-cluster-27   kind-devops-cluster-27   kind-devops-cluster-27   
+          kind-kind-cluster-test   kind-kind-cluster-test   kind-kind-cluster-test   
+          kind-minimal-cluster     kind-minimal-cluster     kind-minimal-cluster     
+          kind-my-cluster          kind-my-cluster          kind-my-cluster    
