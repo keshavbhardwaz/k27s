@@ -1,0 +1,28 @@
+# ============================================================
+# File: prod.yaml
+# Purpose: Create the "prod" namespace (production workloads)
+# Apply:  kubectl apply -f day02/namespaces/prod.yaml
+# WARNING: In real life, prod namespaces should be protected by RBAC.
+#          Developers should NOT have delete permissions here.
+# ============================================================
+
+apiVersion: v1
+# apiVersion: v1 -> Namespace is a core object.
+
+kind: Namespace
+# kind: Namespace -> Creating a namespace.
+
+metadata:
+  name: prod
+  # name: prod -> The production namespace. Highest resource quota will be here.
+
+  labels:
+    environment: prod
+    # environment: prod -> Tag for policy engines (e.g., "require backups").
+
+    owner: keshav
+    # owner: keshav -> Ownership tag.
+
+    criticality: high
+    # criticality: high -> A custom label used by SRE tooling
+    # to route alerts or enforce stricter quotas. Not read by K8s itself.

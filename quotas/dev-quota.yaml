@@ -1,0 +1,53 @@
+# ============================================================
+# File: dev-quota.yaml
+# Purpose: Cap the "dev" namespace at 3 CPU and 3Gi memory.
+# Ratio:   3 (dev) : 3 (stage) : 5 (prod) = 11 total units
+# Apply:   kubectl apply -f day02/quotas/dev-quota.yaml
+# ============================================================
+
+apiVersion: v1
+# apiVersion: v1 -> ResourceQuota is a core object.
+
+kind: ResourceQuota
+# kind: ResourceQuota -> Defines aggregate limits for a namespace.
+# It applies to the SUM of all Pods in the namespace, not individual Pods.
+
+metadata:
+  name: dev-quota
+  # name: dev-quota -> Unique name within the namespace.
+
+  namespace: dev
+  # namespace: dev -> Which namespace this quota governs.
+  # A ResourceQuota MUST live in the namespace it controls (not cross-namespace).
+
+spec:
+  # spec: Desired state of the quota.
+
+  hard:
+    # hard: The absolute ceiling. "Hard" means the API Server refuses
+    # any request that would exceed these values. There is no "soft" mode.
+
+    requests.cpu: "3"
+    # requests.cpu: "3" -> Sum of all Pods' `resources.requests.cpu`
+    # across the ENTIRE dev namespace must stay <= 3 vCPUs.
+    # Quote it as a string: YAML would otherwise read 3 as an int,
+    # but K8s expects a resource quantity string ("3", "3000m", etc.).
+
+    requests.memory: 3Gi
+    # requests.memory: 3Gi -> Sum of all Pods' memory REQUESTS <= 3 Gibibytes.
+    # Gi = GiB = 1024^3 bytes. Don't confuse with G (1000^3).
+
+    limits.cpu: "3"
+    # limits.cpu: "3" -> Sum of all Pods' CPU LIMITS <= 3.
+    # Requests govern scheduling; limits govern runtime throttling.
+    # Quoting both separately is a best practice: it prevents a single Pod
+    # from having a limit far above the namespace's total budget.
+
+    limits.memory: 3Gi
+    # limits.memory: 3Gi -> Sum of all Pods' memory LIMITS <= 3Gi.
+    # Exceeding memory limit => OOMKill (container killed by kernel).
+
+    pods: "10"
+    # pods: "10" -> Optional but recommended: hard cap on pod COUNT.
+    # Without this, someone could create 500 tiny pods that each fit the
+    # CPU quota but overwhelm the API Server / etcd with object churn.

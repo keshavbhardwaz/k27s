@@ -1,0 +1,33 @@
+# ============================================================
+# File: stage-quota.yaml
+# Purpose: Cap "stage" namespace at 3 CPU and 3Gi memory (same as dev).
+# Apply:   kubectl apply -f day02/quotas/stage-quota.yaml
+# ============================================================
+
+apiVersion: v1
+kind: ResourceQuota
+# ResourceQuota is a core v1 object.
+
+metadata:
+  name: stage-quota
+  # Unique name inside the "stage" namespace.
+
+  namespace: stage
+  # Quota is scoped to the "stage" namespace only.
+
+spec:
+  hard:
+    requests.cpu: "3"
+    # Max sum of CPU requests across all stage pods.
+
+    requests.memory: 3Gi
+    # Max sum of memory requests across all stage pods.
+
+    limits.cpu: "3"
+    # Max sum of CPU limits across all stage pods.
+
+    limits.memory: 3Gi
+    # Max sum of memory limits across all stage pods.
+
+    pods: "10"
+    # Max number of Pods allowed in stage simultaneously.

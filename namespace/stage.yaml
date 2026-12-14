@@ -1,0 +1,24 @@
+# ============================================================
+# File: stage.yaml
+# Purpose: Create the "stage" namespace (pre-production testing)
+# Apply:  kubectl apply -f day02/namespaces/stage.yaml
+# NOTE:   Your prompt said "test", but Day 2 used "stage".
+#         This file keeps the name "stage" consistent with the pods.
+# ============================================================
+
+apiVersion: v1
+# apiVersion: v1 -> Namespace is a core object (v1 API group).
+
+kind: Namespace
+# kind: Namespace -> We are creating a namespace object.
+
+metadata:
+  name: stage
+  # name: stage -> Unique cluster-wide name for this namespace.
+
+  labels:
+    environment: stage
+    # environment: stage -> Tag to distinguish from dev/prod for tooling.
+
+    owner: keshav
+    # owner: keshav -> Ownership tag (who maintains this env).

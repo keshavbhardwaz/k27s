@@ -1,0 +1,111 @@
+# ============================================================
+# File: dev-nginx-1.yaml
+# Purpose: 1st of 2 nginx:1.14 pods in the "dev" namespace.
+# Apply:   kubectl apply -f day02/pods/dev-nginx-1.yaml
+# NOTE:    These are RAW Pods, not Deployments. If deleted, they
+#          do NOT come back. Day 3 converts this pattern to Deployments.
+# ============================================================
+
+apiVersion: v1
+# apiVersion: v1 -> Pod is a core object (v1 API group).
+
+kind: Pod
+# kind: Pod -> The smallest deployable unit. Wraps 1+ containers
+# that share a network namespace and storage volumes.
+
+metadata:
+  # Identity block.
+
+  name: nginx-dev-1
+  # name: nginx-dev-1 -> Must be unique WITHIN the "dev" namespace.
+  # (The same name can exist in stage/prod without conflict.)
+
+  namespace: dev
+  # namespace: dev -> Places this Pod inside the "dev" namespace.
+  # Omit and it defaults to "default" namespace — a common trap.
+
+  labels:
+    # Labels are key-value pairs used by selectors (Services,
+    # ReplicaSets, NetworkPolicies). They are NOT namespaces.
+
+    app: web
+    # app: web -> Logical application name.
+    # A Service in Day 3 will do: selector: { app: web }
+
+    env: dev
+    # env: dev -> Environment tag. Useful for cross-env dashboards
+    # or policies like "no prod label in dev namespace".
+
+spec:
+  # spec: Desired state of the Pod.
+
+  containers:
+    # containers: A LIST. Even a single container must be a list item.
+
+    - name: nginx-container
+      # name: Container name (unique within this Pod only).
+      # Rules: DNS-1123, lowercase, hyphens/periods allowed.
+
+      image: nginx:1.14
+      # image: Pinned tag, NOT "latest".
+      # - latest mutates; restarts may pull a different version.
+      # - Pinned 1.14 guarantees reproducibility across nodes and reruns.
+
+      ports:
+        - containerPort: 80
+        # containerPort: Documentation hint that this container listens on 80.
+        # K8s does NOT enforce it; it's informational for readers/tools.
+        # Also prevents some admission webhooks from complaining.
+
+      resources:
+        # resources: MANDATORY here because a ResourceQuota exists in dev.
+        # Without requests+limits, the API Server rejects this Pod.
+
+        requests:
+          # requests: The amount RESERVED on a node for scheduling.
+          # The Scheduler only places this Pod on nodes with this much free.
+
+          cpu: "100m"
+          # cpu: "100m" -> 100 millicores = 0.1 vCPU.
+          # "m" is the millicore suffix. 1000m = 1 vCPU.
+          # Use millicores for sub-core precision.
+
+          memory: "128Mi"
+          # memory: "128Mi" -> 128 Mebibytes (1024^2 bytes).
+          # Mi = MiB. Compare with "128M" = 128 MB (decimal).
+
+        limits:
+          # limits: The MAXIMUM allowed at runtime.
+          # Exceeding CPU limit => throttling.
+          # Exceeding memory limit => OOMKill (container killed).
+
+          cpu: "200m"
+          # cpu: "200m" -> Up to 0.2 vCPU burst.
+          # Limit >= request ensures burst is possible.
+
+          memory: "256Mi"
+          # memory: "256Mi" -> Up to 256Mi before the kernel OOMKills.
+
+    - name: sidecar-demo
+      # This second container demonstrates the "Pod shares network" rule
+      # from Day 1: both containers share localhost and the same Pod IP.
+      # Delete this block if you want a strictly single-container pod.
+      # nginx:alpine is tiny and just sleeps; it's here only for illustration.
+
+      image: alpine:3.19
+      # Pinned alpine tag.
+
+      command: ["sh", "-c", "sleep 3600"]
+      # command: Overrides the container image's ENTRYPOINT.
+      # Here we just sleep so the container stays running.
+
+      resources:
+        # Even sidecars need requests/limits when a quota exists.
+
+        requests:
+          cpu: "10m"
+          memory: "16Mi"
+
+        limits:
+          cpu: "20m"
+          memory: "32Mi"    

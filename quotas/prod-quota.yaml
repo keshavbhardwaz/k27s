@@ -1,0 +1,36 @@
+# ============================================================
+# File: prod-quota.yaml
+# Purpose: Cap "prod" namespace at 5 CPU and 5Gi memory.
+# Apply:   kubectl apply -f day02/quotas/prod-quota.yaml
+# NOTE:    Prod has 5 pods planned, but the "pods: 10" cap leaves
+#          headroom for rolling updates (old + new pods coexist briefly).
+# ============================================================
+
+apiVersion: v1
+kind: ResourceQuota
+# ResourceQuota is a core v1 object.
+
+metadata:
+  name: prod-quota
+  # Unique name inside the "prod" namespace.
+
+  namespace: prod
+  # Quota applies only to "prod".
+
+spec:
+  hard:
+    requests.cpu: "5"
+    # Max sum of CPU requests across all prod pods.
+
+    requests.memory: 5Gi
+    # Max sum of memory requests across all prod pods.
+
+    limits.cpu: "5"
+    # Max sum of CPU limits across all prod pods.
+
+    limits.memory: 5Gi
+    # Max sum of memory limits across all prod pods.
+
+    pods: "10"
+    # 5 running + 5 spare for rolling update surge. If you set this to 5,
+    # `kubectl rollout` would FAIL because it can't create the "surge" pod.

@@ -1,0 +1,21 @@
+day02/
+├── namespaces/
+│   ├── dev.yaml
+│   ├── stage.yaml
+│   └── prod.yaml
+├── quotas/
+│   ├── dev-quota.yaml
+│   ├── stage-quota.yaml
+│   └── prod-quota.yaml
+├── pods/
+│   ├── dev-nginx-1.yaml
+│   ├── dev-nginx-2.yaml
+│   ├── stage-nginx-1.yaml
+│   ├── stage-nginx-2.yaml
+│   ├── prod-nginx-1.yaml
+│   ├── prod-nginx-2.yaml
+│   ├── prod-nginx-3.yaml
+│   ├── prod-nginx-4.yaml
+│   └── prod-nginx-5.yaml
+└── node-labels/
+    └── label-worker.sh   # imperative, documented (not applied via kubectl apply)

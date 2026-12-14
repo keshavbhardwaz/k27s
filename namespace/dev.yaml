@@ -1,0 +1,37 @@
+# ============================================================
+# File: dev.yaml
+# Purpose: Create the "dev" namespace (environment isolation)
+# Apply:  kubectl apply -f day02/namespaces/dev.yaml
+# ============================================================
+
+apiVersion: v1
+# apiVersion: v1  -> Namespace is a CORE Kubernetes object.
+# It lives in the original "v1" API group (not apps/v1, not batch/v1).
+# Core objects: Pod, Service, Namespace, ConfigMap, Secret, PVC, etc.
+
+kind: Namespace
+# kind: Namespace -> Tells Kubernetes "create a Namespace object".
+# A Namespace is a logical partition INSIDE the cluster.
+# It is NOT a node-level thing. It exists once per cluster, across all nodes.
+
+metadata:
+  # metadata: Identity block for the object.
+  # Every Kubernetes object has metadata (name, namespace, labels, annotations).
+
+  name: dev
+  # name: dev -> The unique name of THIS namespace.
+  # You will reference it as: kubectl get pods -n dev
+  # Namespace names must be DNS-1123 compliant (lowercase, hyphens, digits).
+
+  labels:
+    # labels: Optional key-value tags for grouping/selecting.
+    # Labels on a Namespace are mostly used for organizational tooling
+    # (cost tracking, policy engines like Kyverno/OPA), not for pod selection.
+
+    environment: dev
+    # environment: dev -> A human/tooling-readable tag.
+    # Useful later for policy rules: "deny prod changes on env=dev".
+
+    owner: keshav
+    # owner: keshav -> Example ownership tag. In real teams this helps
+    # you know who to ping when a namespace's quota is full or bills spike.
