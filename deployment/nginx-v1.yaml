@@ -1,0 +1,66 @@
+# ============================================================
+# File: nginx-v1.yaml
+# Purpose: Deployment with 5 replicas of nginx:1.14 in prod
+# Apply:  kubectl apply -f day03/prod/nginx-v1.yaml
+# ============================================================
+
+apiVersion: apps/v1
+# apps/v1 -> Deployment belongs to the "apps" API group (not core v1).
+# Always use apps/v1 for Deployments; extensions/v1beta1 is long removed.
+
+kind: Deployment
+# Deployment -> Higher-level controller that manages ReplicaSets.
+
+metadata:
+  name: nginx-v1
+  # Unique name within the prod namespace.
+
+  namespace: prod
+  # Must match the namespace you created in Day 2.
+
+  labels:
+    app: nginx
+    # Labels on the Deployment itself (for `kubectl get deploy -l app=nginx`).
+
+spec:
+  replicas: 5
+  # Desired number of Pods. The Deployment's RS will maintain exactly 5.
+
+  selector:
+    # selector: Tells the Deployment which Pods it "owns".
+    # MUST match .spec.template.metadata.labels below, or API rejects it.
+
+    matchLabels:
+      app: nginx
+      # Any Pod with label app=nginx belongs to this Deployment.
+
+  template:
+    # template: The blueprint for every Pod this Deployment creates.
+
+    metadata:
+      labels:
+        app: nginx
+        # Must equal .spec.selector.matchLabels.
+
+    spec:
+      containers:
+        - name: nginx
+          # Container name inside each Pod.
+
+          image: nginx:1.14
+          # Pinned image. Rolling update will change this later.
+
+          ports:
+            - containerPort: 80
+            # Informational; nginx listens on 80 by default.
+
+          resources:
+            # Required because of the prod ResourceQuota from Day 2.
+
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
